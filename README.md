@@ -74,6 +74,4 @@ cargo run --locked --release -p gogit
 
 On macOS, `./scripts/package-macos.sh` builds the Finder app at `target/release/goGit.app`.
 
-## Credits and license
 
-goGit is based on [Graft](https://github.com/anomalyco/graft) by Anomaly and uses [Rune](https://github.com/anomalyco/rune). The upstream MIT copyright and permission notice is in [LICENSE](LICENSE).
