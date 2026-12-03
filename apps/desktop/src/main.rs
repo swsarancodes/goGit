@@ -1,5 +1,6 @@
-//! Graft — A blazing-fast native Rune recreation of GitHub Desktop 3.6.3.
+//! goGit — A blazing-fast native Rune recreation of GitHub Desktop 3.6.3.
 
+mod brand;
 mod changes;
 mod dialogs;
 mod diff_view;
@@ -29,6 +30,11 @@ use crate::theme::{
 type SceneEntry = (&'static str, fn(&mut AppState));
 
 const SCENES: &[SceneEntry] = &[
+    ("welcome", |s| s.fixture_mode = true),
+    ("about", |s| {
+        s.load_demo_fixture(true);
+        s.dialog = Dialog::About;
+    }),
     ("changes-dark", |s| s.load_demo_fixture(true)),
     ("changes-light", |s| s.load_demo_fixture(false)),
     ("split-diff", |s| {
@@ -349,7 +355,7 @@ fn command_item(
 /// same commands stay reachable through `on_key`; headless runs can still fire them by id.
 fn with_menus(app: App<AppState>) -> App<AppState> {
     let items = [
-        MenuItem::about("About Graft", |s, _| {
+        MenuItem::about("About goGit", |s, _| {
             run_command(s, AppCommand::About);
         }),
         command_item("Settings…", "app.settings", None, Some("mod+comma"), |s, _| {
@@ -561,8 +567,8 @@ fn empty_no_repositories(t: &theme::GitTheme) -> El {
         .center()
         .gap(16.0)
         .fill(t.bg)
-        .child(rune::icon(&icons::REPO, 44.0).color(t.text_muted))
-        .child(text("Let's get started!").font(theme::FONT_LG).color(t.text))
+        .child(brand::wordmark())
+        .child(text("Welcome to goGit").font(theme::FONT_LG).color(t.text))
         .child(
             text("Add a local Git repository, clone one from GitHub, or create a new repository.")
                 .font(theme::FONT_UI)
@@ -623,8 +629,8 @@ fn titlebar_strip(s: &AppState, t: &theme::GitTheme, cx: &Cx<AppState>) -> Optio
     let insets = cx.chrome_insets();
     let clear = insets.leading.max(insets.trailing);
     let title = match s.selected_repo() {
-        Some(repo) => format!("{} — Graft", repo.display_name()),
-        None => "Graft".to_string(),
+        Some(repo) => format!("{} — goGit", repo.display_name()),
+        None => "goGit".to_string(),
     };
     Some(
         row()
@@ -636,6 +642,8 @@ fn titlebar_strip(s: &AppState, t: &theme::GitTheme, cx: &Cx<AppState>) -> Optio
             .fill(t.toolbar_bg)
             .border_sides([0.0, 0.0, 1.0, 0.0], t.toolbar_border)
             .window_drag()
+            .gap(6.0)
+            .child(brand::icon(16.0))
             .child(
                 text(title)
                     .font(FONT_SM_MEDIUM)
@@ -648,7 +656,7 @@ fn titlebar_strip(s: &AppState, t: &theme::GitTheme, cx: &Cx<AppState>) -> Optio
 fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     // Web-style focus: every button, tab and checkbox is a Tab stop and takes focus on click.
     cx.web_focus();
-    let t = s.theme();
+    let t = theme::GitTheme::for_preference(s.store.prefs.theme, cx.system_dark());
     let inset = cx.titlebar_inset();
 
     let strip = titlebar_strip(s, &t, cx);
@@ -746,7 +754,7 @@ fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     shell = shell.child(main_body);
 
     let mut root = el()
-        .key("graft-root")
+        .key("gogit-root")
         .w_full()
         .h_full()
         .fill(t.bg)
@@ -769,7 +777,8 @@ fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
 }
 
 fn main() {
-    rune::set_app_id("ly.anoma.graft");
+    rune::set_app_id("local.goml.gogit");
+    rune::set_app_icon(brand::ICON_PNG).expect("embedded goML app icon");
     let spec = AppSpec::<AppState> {
         min_size: Some((900.0, 580.0)),
         scenes: SCENES,
@@ -778,7 +787,7 @@ fn main() {
         setup: Some(setup),
         poll: Some(poll),
         on_key: Some(on_key),
-        ..AppSpec::new("Graft", (1280.0, 820.0), init, view)
+        ..AppSpec::new("goGit", (1280.0, 820.0), init, view)
     };
     let app = App::new(spec);
     // macOS: full-size content with drag regions and the traffic lights centred in the 28px

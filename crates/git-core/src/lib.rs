@@ -1,4 +1,4 @@
-//! Core Git, GitHub, and persistence engine for graft.
+//! Core Git, GitHub, and persistence engine for gogit.
 
 pub mod branch_ops;
 pub mod commit_ops;

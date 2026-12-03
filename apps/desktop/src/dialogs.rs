@@ -2663,7 +2663,7 @@ fn discard_changes(s: &AppState, t: &GitTheme, paths: &[String], discard_all: bo
 }
 
 fn confirm_remove_repo(t: &GitTheme, repo_id: &RepoId, name: &str) -> El {
-    let subtitle = format!("Remove the repository {name} from Graft?");
+    let subtitle = format!("Remove the repository {name} from goGit?");
     let body = dialog_body()
         .child(
             row()
@@ -3420,9 +3420,17 @@ fn preferences(s: &AppState, t: &GitTheme, tab: SettingsTab) -> El {
                     row()
                         .w_full()
                         .gap(12.0)
-                        .child(theme_card(t, "Dark", ThemePreference::Dark, current))
-                        .child(theme_card(t, "Light", ThemePreference::Light, current))
+                        .child(theme_card(t, "Orange Dark", ThemePreference::Dark, current))
+                        .child(theme_card(t, "Orange Light", ThemePreference::Light, current))
                         .child(theme_card(t, "System", ThemePreference::System, current)),
+                )
+                .child(
+                    row()
+                        .w_full()
+                        .gap(12.0)
+                        .child(theme_card(t, "Dune", ThemePreference::Dune, current))
+                        .child(theme_card(t, "Fjord", ThemePreference::Fjord, current))
+                        .child(theme_card(t, "Plum", ThemePreference::Plum, current)),
                 )
                 .child(hint_text(
                     t,
@@ -3561,7 +3569,7 @@ fn preferences(s: &AppState, t: &GitTheme, tab: SettingsTab) -> El {
             )),
     };
 
-    let about = text("About Graft")
+    let about = text("About goGit")
         .font(FONT_UI_MEDIUM)
         .color(t.link)
         .cursor(Cursor::Pointer)
@@ -3759,14 +3767,14 @@ fn secret_box(
 /// that theme's own tokens (System shows dark and light side by side), a radio and a label.
 fn theme_card(t: &GitTheme, label: &str, target: ThemePreference, current: ThemePreference) -> El {
     let selected = target == current;
-    let preview = match target {
-        ThemePreference::Dark => mini_app(&GitTheme::for_mode(true)),
-        ThemePreference::Light => mini_app(&GitTheme::for_mode(false)),
-        ThemePreference::System => row()
+    let preview = if target == ThemePreference::System {
+        row()
             .w_full()
             .h_full()
-            .child(mini_app(&GitTheme::for_mode(true)).w_frac(0.5))
-            .child(mini_app(&GitTheme::for_mode(false)).w_frac(0.5)),
+            .child(mini_app(&GitTheme::for_preference(target, true)).w_frac(0.5))
+            .child(mini_app(&GitTheme::for_preference(target, false)).w_frac(0.5))
+    } else {
+        mini_app(&GitTheme::for_preference(target, t.dark))
     };
     let frame = col()
         .w_full()
@@ -3797,7 +3805,7 @@ fn theme_card(t: &GitTheme, label: &str, target: ThemePreference, current: Theme
                 .child(preview),
         );
     col()
-        .key(format!("prefs-theme-{}", label.to_lowercase()))
+        .key(format!("prefs-theme-{}", label.to_lowercase().replace(' ', "-")))
         .grow(1.0)
         .min_w(0.0)
         .gap(8.0)
@@ -4192,34 +4200,22 @@ fn keyboard_shortcuts(t: &GitTheme) -> El {
 }
 
 fn about(t: &GitTheme) -> El {
-    dialog_card(t, "dialog-about", "About Graft", 480.0)
+    dialog_card(t, "dialog-about", "About goGit", 480.0)
         .child(
             col()
                 .w_full()
                 .padding(28.0)
                 .gap(8.0)
                 .items_center()
-                .child(
-                    row()
-                        .size(64.0, 64.0)
-                        .center()
-                        .radius(16.0)
-                        .fill(t.box_alt_bg)
-                        .border(1.0, t.border_muted)
-                        .mb(8.0)
-                        .child(
-                            icon(&icons::GIT_BRANCH, 30.0)
-                                .color(rune_theme_opencode::brand(t.dark)),
-                        ),
-                )
-                .child(text("Graft").font(FONT_LG).color(t.text))
+                .child(crate::brand::wordmark().mb(8.0))
+                .child(text("goGit").font(FONT_LG).color(t.text))
                 .child(
                     text(format!("Version {}", env!("CARGO_PKG_VERSION")))
                         .font(FONT_SM_NUM)
                         .color(t.text_muted),
                 )
                 .child(
-                    text("A blazing-fast native Rune recreation of GitHub Desktop 3.6.3.")
+                    text("A native Git desktop client based on Graft.")
                         .w_full()
                         .font(FONT_UI)
                         .color(t.text_secondary)

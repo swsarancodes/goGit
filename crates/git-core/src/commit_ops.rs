@@ -190,7 +190,7 @@ pub fn squash_commits(
     let sequence_script = r#"#!/bin/sh
 set -e
 todo="$1"
-tmp="$todo.graft"
+tmp="$todo.gogit"
 awk -v involved='__INVOLVED__' '
 BEGIN {
     n = split(involved, list, " ");
@@ -277,7 +277,7 @@ pub fn reorder_commits(
     let sequence_script = r#"#!/bin/sh
 set -e
 todo="$1"
-tmp="$todo.graft"
+tmp="$todo.gogit"
 awk -v moved='__MOVED__' -v before='__BEFORE__' '
 BEGIN {
     n = split(moved, list, " ");
@@ -469,7 +469,7 @@ pub fn stash_all_changes(repo_path: &Path, branch_name: &str) -> Result<()> {
         return Ok(());
     }
 
-    let message = format!("!!Graft<{branch_name}>");
+    let message = format!("!!goGit<{branch_name}>");
     git_exec::run_git(
         repo_path,
         &["stash", "push", "-u", "-m", &message],
@@ -990,9 +990,11 @@ fn parse_stash_subject(subject: &str) -> (String, String) {
 }
 
 fn stash_marker_branch(subject: &str) -> Option<&str> {
+    let subject = subject.trim();
     let branch = subject
-        .trim()
-        .strip_prefix("!!Graft<")
+        .strip_prefix("!!goGit<")
+        .or_else(|| subject.strip_prefix("!!GraftGo<"))
+        .or_else(|| subject.strip_prefix("!!Graft<"))
         .or_else(|| subject.strip_prefix("!!GitRune<"))?
         .strip_suffix('>')?;
     (!branch.is_empty()).then_some(branch)
@@ -1049,7 +1051,7 @@ fn unique_temp_path(name: &str) -> PathBuf {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |elapsed| elapsed.as_nanos());
-    std::env::temp_dir().join(format!("graft-{}-{nanos}-{name}", std::process::id()))
+    std::env::temp_dir().join(format!("gogit-{}-{nanos}-{name}", std::process::id()))
 }
 
 /// Path as Git's POSIX shell sees it: Git for Windows runs `GIT_SEQUENCE_EDITOR` and
@@ -1065,4 +1067,18 @@ fn shell_path(path: &Path) -> String {
 
 fn shell_quote(value: &str) -> String {
     format!("'{}'", value.replace('\'', "'\\''"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::parse_stash_subject;
+
+    #[test]
+    fn recognizes_current_and_legacy_branch_stashes() {
+        for marker in ["!!goGit", "!!GraftGo", "!!Graft", "!!GitRune"] {
+            let subject = format!("On main: {marker}<feature/example>");
+            assert_eq!(parse_stash_subject(&subject), ("feature/example".into(), String::new()));
+        }
+        assert_eq!(parse_stash_subject("On main: draft"), ("main".into(), "draft".into()));
+    }
 }

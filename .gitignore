@@ -4,3 +4,4 @@ Cargo.lock
 *.png
 *.mov
 *.log
+!/apps/desktop/assets/goml-*.png

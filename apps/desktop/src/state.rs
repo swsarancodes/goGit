@@ -54,7 +54,6 @@ use std::sync::mpsc::{Receiver, Sender};
 use git_core::*;
 use rune::TextEdit;
 
-use crate::theme::GitTheme;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum SidebarTab {
@@ -533,7 +532,6 @@ pub struct AppState {
     pub store: PersistedStore,
     pub editors: Vec<ExternalEditor>,
     pub shells: Vec<ExternalShell>,
-    pub system_dark: bool,
 
     // Active repository live data
     pub active_worktree_path: Option<PathBuf>,
@@ -644,7 +642,6 @@ impl AppState {
             store,
             editors,
             shells,
-            system_dark: true,
             active_worktree_path: None,
             status: WorkingTreeStatus::default(),
             branches: Vec::new(),
@@ -721,18 +718,6 @@ impl AppState {
             bg_rx: None,
             fixture_mode: false,
         }
-    }
-
-    pub fn is_dark(&self) -> bool {
-        match self.store.prefs.theme {
-            ThemePreference::Dark => true,
-            ThemePreference::Light => false,
-            ThemePreference::System => self.system_dark,
-        }
-    }
-
-    pub fn theme(&self) -> GitTheme {
-        GitTheme::for_mode(self.is_dark())
     }
 
     pub fn selected_repo(&self) -> Option<&Repository> {
@@ -1470,8 +1455,8 @@ impl AppState {
         self.store.repositories = vec![
             Repository {
                 id: repo_id.clone(),
-                path: PathBuf::from("/workspace/graft"),
-                name: "graft".into(),
+                path: PathBuf::from("/workspace/goGit"),
+                name: "goGit".into(),
                 alias: None,
                 host: RepoHost::GitHub {
                     owner: "anomalyco".into(),
@@ -1551,7 +1536,7 @@ impl AppState {
             is_unborn: false,
             upstream: Some("origin/feat/virtual-diff-gutter".into()),
             ahead_behind: AheadBehind { ahead: 2, behind: 0 },
-            repo_path: PathBuf::from("/workspace/graft"),
+            repo_path: PathBuf::from("/workspace/goGit"),
             operation: RepoOperationState::None,
             has_stash_for_branch: true,
             stashes: vec![StashEntry {
@@ -1639,8 +1624,8 @@ impl AppState {
 
         self.worktrees = vec![
             WorktreeInfo {
-                path: PathBuf::from("/workspace/graft"),
-                name: "graft".into(),
+                path: PathBuf::from("/workspace/goGit"),
+                name: "goGit".into(),
                 branch: Some("feat/virtual-diff-gutter".into()),
                 head_sha: "8f3a12c".into(),
                 is_main: true,
@@ -1652,8 +1637,8 @@ impl AppState {
                 missing: false,
             },
             WorktreeInfo {
-                path: PathBuf::from("/workspace/graft-hotfix"),
-                name: "graft-hotfix".into(),
+                path: PathBuf::from("/workspace/goGit-hotfix"),
+                name: "goGit-hotfix".into(),
                 branch: Some("fix/windows-crlf".into()),
                 head_sha: "4c901de".into(),
                 is_main: false,

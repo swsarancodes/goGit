@@ -30,10 +30,10 @@ pub fn start_worker(s: &mut AppState, waker: Waker) {
     s.bg_rx = Some(event_rx);
 
     let spawned = std::thread::Builder::new()
-        .name("graft-worker".to_string())
+        .name("gogit-worker".to_string())
         .spawn(move || worker_loop(cmd_rx, event_tx, waker));
     if let Err(err) = spawned {
-        tracing::error!(%err, "failed to spawn graft-worker");
+        tracing::error!(%err, "failed to spawn gogit-worker");
     }
 }
 

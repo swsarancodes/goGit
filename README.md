@@ -1,10 +1,10 @@
-# Graft
+# goGit
 
-This was an experiment to see if an Agent Swarm (DeepSeek v4.1) could rebuild Github Desktop but using Rune. This was done in a single night and is not polished at all
-
-A native, GPU-rendered recreation of GitHub Desktop built in Rust with [Rune](https://github.com/anomalyco/rune) for macOS, Windows, and Linux.
+goGit is a goML-branded build of [Graft](https://github.com/anomalyco/graft), a native Git desktop client built with [Rune](https://github.com/anomalyco/rune) for macOS, Windows, and Linux.
 
 Mirrors GitHub Desktop's 1:1 layout and workflow (50px toolbar, Changes/History sidebar, interactive partial-staging diff gutter, slide-down foldouts, 3-column History pane, worktrees, pull requests, and conflict resolution) using the Rune design system (`Inter` + `IBM Plex Mono`, flat hairlines, and critically-damped springs).
+
+Open **Settings → Appearance** to choose Orange Light, Orange Dark, Dune, Fjord, or Plum. System follows the computer’s appearance using the two orange palettes.
 
 ## Highlights
 
@@ -23,19 +23,21 @@ Mirrors GitHub Desktop's 1:1 layout and workflow (50px toolbar, Changes/History 
 ## Building
 
 ```sh
-cargo run --release -p graft
+cargo run --release -p gogit
 ```
+
+On macOS, run `./scripts/package-macos.sh` to build a Finder-launchable app in `target/release/goGit.app`.
 
 Open a specific repository directly:
 
 ```sh
-cargo run --release -p graft -- /path/to/repo
+cargo run --release -p gogit -- /path/to/repo
 ```
 
 Render headless verification snapshots:
 
 ```sh
-cargo run -p graft -- --scene changes-dark --size 1280x820 --scale 2 --settle --snap out.png
+cargo run -p gogit -- --scene changes-dark --size 1280x820 --scale 2 --settle --snap out.png
 ```
 
 ## License

@@ -2,7 +2,7 @@
 //! poured into GitHub Desktop 3.6.3's exact layout metrics, plus the shared flat primitives
 //! (buttons, checkbox, fields, badges, hairlines) every pane builds from.
 
-use git_core::{CheckStatus, FileStatusKind};
+use git_core::{CheckStatus, FileStatusKind, ThemePreference};
 use rune::{
     Color, Cursor, Curve, Easing, El, Icon, Spring, TextEdit, TextStyle, Tx, col, el, icon, row,
     text, text_input,
@@ -214,24 +214,31 @@ pub struct GitTheme {
 }
 
 impl GitTheme {
-    pub fn for_mode(dark: bool) -> Self {
-        Self::from_rune(dark)
-    }
+    pub fn for_preference(preference: ThemePreference, system_dark: bool) -> Self {
+        use ThemePreference::*;
 
-    /// Both appearances come from the same Rune tokens; only which layer plays which
-    /// GitHub Desktop role differs (dark sinks the chrome, light lifts the content to white).
-    fn from_rune(dark: bool) -> Self {
+        let resolved = match preference {
+            System if system_dark => Dark,
+            System => Light,
+            explicit => explicit,
+        };
+        let dark = matches!(resolved, Dark | Fjord | Plum);
+        // Canvas, sidebar, toolbar, accent fill and link ink, in sRGB.
+        let colors = match resolved {
+            Light => ["#fffcf8", "#fff4e7", "#ffe4be", "#ff9100", "#984400"],
+            Dune => ["#fff6e6", "#f5e4c9", "#ead3af", "#ed874b", "#89401d"],
+            Fjord => ["#101b26", "#172735", "#0c1620", "#66d5cf", "#83e4df"],
+            Plum => ["#211925", "#302237", "#1a131d", "#e6a3da", "#f3bde9"],
+            Dark | System => ["#161616", "#202020", "#101010", "#ff9100", "#ffad49"],
+        };
+        let [bg, box_bg, toolbar_bg, accent, link] =
+            colors.map(|value| rune::color::hex(value).expect("valid theme color"));
         let k = kit(dark);
         let c = &k.c;
         let tk = |name: &str| token(dark, name);
-
-        let bg = c.bg_base;
-        let box_bg = if dark { c.page } else { c.bg_base };
-        let box_alt_bg = if dark { c.surface_base } else { c.layer_01 };
-        let toolbar_bg = c.bg_deep;
-        let accent = c.bg_accent;
-        let border = c.border_base;
-        let raised_bg = if dark { c.layer_01 } else { bg };
+        let box_alt_bg = box_bg.mix(bg, 0.45);
+        let border = box_bg.mix(c.text_base, if dark { 0.09 } else { 0.2 });
+        let raised_bg = if dark { box_bg } else { bg };
         let secondary_btn_bg = over(c.bg_button_neutral, raised_bg);
 
         // Diff tints: OpenCode's surface-diff-* steps; word highlights mix a further step of the
@@ -293,15 +300,15 @@ impl GitTheme {
             border,
             border_muted: c.border_muted,
             border_contrast: c.border_strong,
-            focus: c.border_focus,
+            focus: link,
             overlay_scrim: c.scrim,
             foldout_scrim: Color::BLACK.alpha(if dark { 0.32 } else { 0.10 }),
 
             text: c.text_base,
             text_secondary: c.text_muted,
             text_muted: c.text_faint,
-            text_on_accent: c.text_contrast,
-            link: c.text_accent,
+            text_on_accent: Color::BLACK,
+            link,
 
             toolbar_bg,
             toolbar_border: border,
@@ -318,7 +325,7 @@ impl GitTheme {
             tab_count_bg: quiet_fill,
 
             accent,
-            accent_hover: accent.mix(c.white, 0.1),
+            accent_hover: accent.mix(Color::WHITE, 0.12),
             secondary_btn_bg,
             secondary_btn_hover_bg: over(c.hover, secondary_btn_bg),
             danger: c.danger.fg,

@@ -1,4 +1,4 @@
-//! Core domain types for graft.
+//! Core domain types for gogit.
 //! This file is the shared contract for git-core and the Rune desktop UI.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -638,10 +638,13 @@ pub enum ImageDiffMode {
 /// App theme preference.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ThemePreference {
-    #[default]
     Dark,
+    #[default]
     Light,
     System,
+    Dune,
+    Fjord,
+    Plum,
 }
 
 /// Detected external editor on the host OS.
@@ -709,7 +712,7 @@ impl Default for AppPrefs {
     fn default() -> Self {
         let home = dirs::home_dir().unwrap_or_else(|| PathBuf::from("."));
         Self {
-            theme: ThemePreference::Dark,
+            theme: ThemePreference::default(),
             diff_mode: DiffLayoutMode::Unified,
             hide_whitespace_changes: false,
             hide_whitespace_history: false,
