@@ -2,11 +2,11 @@
 set -eu
 
 cd "$(dirname "$0")/.."
-cargo build --target-dir target --release -p gogit
+cargo build --locked --target-dir target --release -p gogit
 
 release=target/release
 contents="$release/goGit.app/Contents"
-icon=apps/desktop/assets/goml-icon.png
+icon=apps/desktop/assets/gogit-icon.png
 version=$(awk -F '"' '/^version =/ { print $2; exit }' apps/desktop/Cargo.toml)
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
@@ -30,7 +30,7 @@ cat > "$contents/Info.plist" <<PLIST
     <key>CFBundleName</key><string>goGit</string>
     <key>CFBundleDisplayName</key><string>goGit</string>
     <key>CFBundleExecutable</key><string>goGit</string>
-    <key>CFBundleIdentifier</key><string>local.goml.gogit</string>
+    <key>CFBundleIdentifier</key><string>io.github.swsarancodes.gogit</string>
     <key>CFBundleIconFile</key><string>goGit.icns</string>
     <key>CFBundlePackageType</key><string>APPL</string>
     <key>CFBundleShortVersionString</key><string>$version</string>

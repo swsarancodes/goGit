@@ -777,7 +777,7 @@ fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
 }
 
 fn main() {
-    rune::set_app_id("local.goml.gogit");
+    rune::set_app_id("io.github.swsarancodes.gogit");
     rune::set_app_icon(brand::ICON_PNG).expect("embedded goML app icon");
     let spec = AppSpec::<AppState> {
         min_size: Some((900.0, 580.0)),

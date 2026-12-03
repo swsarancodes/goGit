@@ -1,7 +1,7 @@
 /target
-Cargo.lock
 .DS_Store
 *.png
 *.mov
 *.log
 !/apps/desktop/assets/goml-*.png
+!/apps/desktop/assets/gogit-icon.png

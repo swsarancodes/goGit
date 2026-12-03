@@ -2,7 +2,7 @@ use std::sync::LazyLock;
 
 use rune::{Color, El, Pixels, el, row};
 
-pub const ICON_PNG: &[u8] = include_bytes!("../assets/goml-icon.png");
+pub const ICON_PNG: &[u8] = include_bytes!("../assets/gogit-icon.png");
 static ICON: LazyLock<Pixels> = LazyLock::new(|| decode(ICON_PNG));
 static LOGO: LazyLock<Pixels> = LazyLock::new(|| decode(include_bytes!("../assets/goml-logo.png")));
 
